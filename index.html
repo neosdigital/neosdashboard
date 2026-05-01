@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neos Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            background: #07070f;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, .03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 64, .13);
+            border-radius: 12px
+        }
+
+        .glass-hover:hover {
+            border-color: rgba(255, 0, 64, .35);
+            box-shadow: 0 0 20px rgba(255, 0, 64, .08);
+            transform: translateY(-1px)
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0040, #cc0030);
+            border: none;
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .2s
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 22px rgba(255, 0, 64, .5);
+            transform: translateY(-1px)
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .2s
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .btn-danger {
+            background: rgba(255, 0, 64, .15);
+            border: 1px solid rgba(255, 0, 64, .35);
+            color: #ff4060;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all .2s
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 64, .3)
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 8px;
+            padding: 10px 13px;
+            color: #fff;
+            width: 100%;
+            font-size: 13px;
+            transition: border-color .2s;
+            outline: none
+        }
+
+        .input-field:focus {
+            border-color: rgba(255, 0, 64, .5);
+            box-shadow: 0 0 10px rgba(255, 0, 64, .1)
+        }
+
+        .input-field option {
+            background: #1a1a2e;
+            color: #fff
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .modal-box {
+            background: rgba(8, 8, 22, .97);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 0, 64, .28);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 60px rgba(255, 0, 64, .12)
+        }
+
+        .sidebar {
+            background: rgba(4, 4, 18, .92);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 0, 64, .08);
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 210px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 18px 10px;
+            z-index: 100
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .2s;
+            color: rgba(255, 255, 255, .45);
+            font-size: 13.5px;
+            font-weight: 500;
+            border-left: 2px solid transparent
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 0, 64, .08);
+            color: rgba(255, 255, 255, .85)
+        }
+
+        .nav-item.active {
+            background: rgba(255, 0, 64, .13);
+            color: #ff4060;
+            border-left-color: #ff0040
+        }
+
+        .kanban-col {
+            background: rgba(255, 255, 255, .02);
+            border: 1px solid rgba(255, 255, 255, .05);
+            border-radius: 12px;
+            min-height: 450px;
+            min-width: 230px;
+            padding: 12px;
+            transition: border-color .2s, background .2s
+        }
+
+        .kanban-col.drag-over {
+            border-color: rgba(255, 0, 64, .5);
+            background: rgba(255, 0, 64, .04)
+        }
+
+        .task-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 9px;
+            padding: 12px;
+            cursor: grab;
+            transition: all .2s;
+            margin-bottom: 8px
+        }
+
+        .task-card:hover {
+            border-color: rgba(255, 0, 64, .3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .3)
+        }
+
+        .task-card.dragging {
+            opacity: .4;
+            cursor: grabbing
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px
+        }
+
+        .badge-active {
+            background: rgba(0, 200, 100, .13);
+            color: #00c864
+        }
+
+        .badge-inactive {
+            background: rgba(120, 120, 120, .13);
+            color: #999
+        }
+
+        .badge-paused {
+            background: rgba(255, 180, 0, .13);
+            color: #ffb400
+        }
+
+        .badge-pending {
+            background: rgba(255, 200, 0, .13);
+            color: #ffcc00
+        }
+
+        .badge-paid {
+            background: rgba(0, 200, 100, .13);
+            color: #00c864
+        }
+
+        .badge-overdue {
+            background: rgba(255, 0, 64, .15);
+            color: #ff4060
+        }
+
+        .badge-open {
+            background: rgba(60, 130, 255, .13);
+            color: #4090ff
+        }
+
+        .badge-review {
+            background: rgba(180, 80, 255, .13);
+            color: #c060ff
+        }
+
+        .badge-completed {
+            background: rgba(0, 200, 100, .13);
+            color: #00c864
+        }
+
+        .badge-closed {
+            background: rgba(120, 120, 120, .13);
+            color: #888
+        }
+
+        .metric-card {
+            padding: 18px 20px;
+            border-radius: 12px;
+            transition: all .2s
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 0, 64, .25);
+            border-radius: 2px
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn .25s ease-out
+        }
+
+        @keyframes pulse-red {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(255, 0, 64, .3)
+            }
+
+            50% {
+                box-shadow: 0 0 26px rgba(255, 0, 64, .65)
+            }
+        }
+
+        .pulse {
+            animation: pulse-red 2s infinite
+        }
+
+        .tbl th {
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .38);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05)
+        }
+
+        .tbl td {
+            padding: 11px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, .03)
+        }
+
+        .tbl tr:last-child td {
+            border-bottom: none
+        }
+
+        .tbl tr:hover td {
+            background: rgba(255, 255, 255, .02)
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useContext, useRef } = React;
+
+        /* ── CONSTANTS ─────────────────────────────────────── */
+        const COLS = ["Backlog", "A Fazer", "Em Andamento", "Em Revisão", "Concluído"];
+        const TEAM = ['Arthur Lemos', 'Lavinia Wallery', 'Miguel Lemos'];
+        const genId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+        const fmt = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n || 0);
+        const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+        const isOverdue = d => { if (!d) return false; return new Date(d + 'T23:59:59') < new Date(); };
+        const daysLeft = d => { if (!d) return null; return Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 86400000); };
+
+        /* ── STORAGE ────────────────────────────────────────── */
+        const SK = 'agency_v3';
+        function loadStore() {
+            try { const r = localStorage.getItem(SK); if (r) return JSON.parse(r); } catch { }
+            return { clients: [], tasks: [], financials: [], trafficData: [], designReqs: [] };
+        }
+
+        /* ── CONTEXT ────────────────────────────────────────── */
+        const Ctx = React.createContext(null);
+        const useApp = () => useContext(Ctx);
+
+        function AppProvider({ children }) {
+            const [store, setStore] = useState(loadStore);
+            const [view, setView] = useState('dashboard');
+            const [toast, setToast] = useState(null);
+
+            useEffect(() => localStorage.setItem(SK, JSON.stringify(store)), [store]);
+
+            const notify = (msg, type = 'ok') => { setToast({ msg, type }); setTimeout(() => setToast(null), 3000); };
+            const upd = fn => setStore(p => ({ ...p, ...fn(p) }));
+
+            const addClient = data => {
+                const c = { id: genId(), createdAt: new Date().toISOString(), ...data };
+                const tasks = [
+                    { id: genId(), clientId: c.id, clientName: c.name, title: 'Client onboarding & briefing', status: 'To Do', priority: 'High', assignee: TEAM[0], dueDate: '', desc: '', createdAt: new Date().toISOString() },
+                    { id: genId(), clientId: c.id, clientName: c.name, title: 'Strategy & planning meeting', status: 'Backlog', priority: 'Medium', assignee: TEAM[0], dueDate: '', desc: '', createdAt: new Date().toISOString() },
+                    { id: genId(), clientId: c.id, clientName: c.name, title: 'Setup accounts & access', status: 'Backlog', priority: 'High', assignee: TEAM[1] || TEAM[0], dueDate: '', desc: '', createdAt: new Date().toISOString() },
+                ];
+                const fin = { id: genId(), clientId: c.id, clientName: c.name, amount: parseFloat(data.plan) || 0, status: 'Pending', date: new Date().toISOString().split('T')[0], type: 'Monthly', notes: '' };
+                upd(p => ({ clients: [...p.clients, c], tasks: [...p.tasks, ...tasks], financials: [...p.financials, fin] }));
+                notify('"' + c.name + '" added — tasks & invoice auto-created ✓');
+            };
+            const editClient = (id, data) => {
+                upd(p => ({
+                    clients: p.clients.map(c => c.id === id ? { ...c, ...data } : c),
+                    financials: p.financials.map(f => f.clientId === id ? { ...f, amount: parseFloat(data.plan) || f.amount, clientName: data.name || f.clientName } : f),
+                    tasks: p.tasks.map(t => t.clientId === id ? { ...t, clientName: data.name || t.clientName } : t),
+                }));
+                notify('Client updated ✓');
+            };
+            const deleteClient = id => {
+                upd(p => ({ clients: p.clients.filter(c => c.id !== id), tasks: p.tasks.filter(t => t.clientId !== id), financials: p.financials.filter(f => f.clientId !== id), trafficData: p.trafficData.filter(t => t.clientId !== id), designReqs: p.designReqs.filter(d => d.clientId !== id) }));
+                notify('Client deleted', 'warn');
+            };
+
+            const addTask = data => { upd(p => ({ tasks: [...p.tasks, { id: genId(), createdAt: new Date().toISOString(), ...data }] })); notify('Task created ✓'); };
+            const editTask = (id, data) => upd(p => ({ tasks: p.tasks.map(t => t.id === id ? { ...t, ...data } : t) }));
+            const deleteTask = id => { upd(p => ({ tasks: p.tasks.filter(t => t.id !== id) })); notify('Task deleted', 'warn'); };
+            const moveTask = (id, status) => upd(p => ({ tasks: p.tasks.map(t => t.id === id ? { ...t, status } : t) }));
+            const resetTasks = () => { upd(() => ({ tasks: [] })); notify('All tasks reset', 'warn'); };
+
+            const addFin = data => { upd(p => ({ financials: [...p.financials, { id: genId(), createdAt: new Date().toISOString(), ...data }] })); notify('Record added ✓'); };
+            const editFin = (id, data) => { upd(p => ({ financials: p.financials.map(f => f.id === id ? { ...f, ...data } : f) })); notify('Record updated ✓'); };
+            const deleteFin = id => { upd(p => ({ financials: p.financials.filter(f => f.id !== id) })); notify('Record deleted', 'warn'); };
+
+            const saveTraffic = data => {
+                upd(p => {
+                    const ex = p.trafficData.find(t => t.clientId === data.clientId);
+                    if (ex) return { trafficData: p.trafficData.map(t => t.clientId === data.clientId ? { ...t, ...data } : t) };
+                    return { trafficData: [...p.trafficData, { id: genId(), ...data }] };
+                });
+                notify('Traffic data saved ✓');
+            };
+
+            const addDesign = data => { upd(p => ({ designReqs: [...p.designReqs, { id: genId(), revisions: 0, createdAt: new Date().toISOString(), ...data }] })); notify('Design request created ✓'); };
+            const editDesign = (id, data) => { upd(p => ({ designReqs: p.designReqs.map(d => d.id === id ? { ...d, ...data } : d) })); notify('Updated ✓'); };
+            const deleteDesign = id => { upd(p => ({ designReqs: p.designReqs.filter(d => d.id !== id) })); notify('Deleted', 'warn'); };
+
+            return (
+                <Ctx.Provider value={{ store, view, setView, toast, addClient, editClient, deleteClient, addTask, editTask, deleteTask, moveTask, addFin, editFin, deleteFin, saveTraffic, addDesign, editDesign, deleteDesign }}>
+                    {children}
+                </Ctx.Provider>
+            );
+        }
+
+        /* ── ICONS ──────────────────────────────────────────── */
+        const icPaths = {
+            dashboard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></>,
+            clients: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+            kanban: <><rect x="3" y="3" width="5" height="18" rx="1" /><rect x="10" y="3" width="5" height="12" rx="1" /><rect x="17" y="3" width="5" height="15" rx="1" /></>,
+            finance: <><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></>,
+            traffic: <><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></>,
+            design: <><circle cx="13.5" cy="6.5" r="2.5" /><path d="M17 2H7a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5z" /><path d="M2 14l4-4 4 4 4-6 4 4" /></>,
+            plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
+            edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></>,
+            trash: <><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6M9 6V4h6v2" /></>,
+            x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
+            check: <><polyline points="20 6 9 17 4 12" /></>,
+            alert: <><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
+            clock: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
+            trend: <><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></>,
+            target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
+        };
+        function Ic({ n, s = 16, c = '' }) {
+            return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={c}>{icPaths[n] || null}</svg>;
+        }
+
+        /* ── BADGE ──────────────────────────────────────────── */
+        function Badge({ v }) {
+            const map = { Active: 'active', Inactive: 'inactive', Paused: 'paused', Paid: 'paid', Pending: 'pending', Overdue: 'overdue', Open: 'open', 'In Review': 'review', Completed: 'completed', Closed: 'closed', 'To Do': 'pending', Backlog: 'inactive', 'In Progress': 'open' };
+            return <span className={'badge badge-' + (map[v] || 'inactive')}>{v}</span>;
+        }
+
+        /* ── TOAST ──────────────────────────────────────────── */
+        function Toast() {
+            const { toast } = useApp();
+            if (!toast) return null;
+            const ok = toast.type !== 'warn';
+            return (
+                <div className="fade-in" style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, background: ok ? 'rgba(0,200,100,.12)' : 'rgba(255,180,0,.12)', border: '1px solid ' + (ok ? '#00c864' : '#ffb400'), borderRadius: 10, padding: '11px 18px', fontSize: 13, fontWeight: 500, backdropFilter: 'blur(20px)', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 4px 30px rgba(0,0,0,.3)' }}>
+                    <Ic n={ok ? 'check' : 'alert'} s={14} />{toast.msg}
+                </div>
+            );
+        }
+
+        /* ── CONFIRM ────────────────────────────────────────── */
+        function Confirm({ msg, onOk, onClose }) {
+            return (
+                <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+                    <div className="modal-box fade-in" style={{ maxWidth: 380, textAlign: 'center', padding: '36px 28px' }}>
+                        <div style={{ fontSize: 44, marginBottom: 14 }}>⚠️</div>
+                        <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>Confirm Delete</h3>
+                        <p style={{ color: 'rgba(255,255,255,.55)', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>{msg}</p>
+                        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+                            <button className="btn-secondary" onClick={onClose}>Cancel</button>
+                            <button className="btn-danger" style={{ padding: '8px 20px' }} onClick={() => { onOk(); onClose(); }}>Delete</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        /* ── FORM HELPERS ───────────────────────────────────── */
+        const L = ({ children }) => <label style={{ display: 'block', marginBottom: 5, fontSize: 11, color: 'rgba(255,255,255,.5)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: .5 }}>{children}</label>;
+
+        /* ── CLIENT MODAL ───────────────────────────────────── */
+        function ClientModal({ client, onClose }) {
+            const { addClient, editClient } = useApp();
+            const [f, setF] = useState(client || { name: '', company: '', service: 'Traffic', plan: '', startDate: new Date().toISOString().split('T')[0], status: 'Active', email: '', phone: '', notes: '' });
+            const s = (k, v) => setF(p => ({ ...p, [k]: v }));
+            const sub = e => { e.preventDefault(); if (!f.name.trim()) return; client ? editClient(client.id, f) : addClient(f); onClose(); };
+            return (
+                <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+                    <div className="modal-box fade-in">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                            <h2 style={{ fontSize: 18, fontWeight: 700 }}>{client ? 'Edit Client' : '+ Add New Client'}</h2>
+                            <button className="btn-secondary" onClick={onClose} style={{ padding: '5px 9px' }}><Ic n="x" s={14} /></button>
+                        </div>
+                        <form onSubmit={sub}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                                <div><L>Client Name *</L><input className="input-field" value={f.name} onChange={e => s('name', e.target.value)} required placeholder="e.g. João Silva" /></div>
+                                <div><L>Company</L><input className="input-field" value={f.company} onChange={e => s('company', e.target.value)} placeholder="e.g. Silva Corp" /></div>
+                                <div><L>Email</L><input className="input-field" type="email" value={f.email} onChange={e => s('email', e.target.value)} /></div>
+                                <div><L>Phone</L><input className="input-field" value={f.phone} onChange={e => s('phone', e.target.value)} /></div>
+                                <div><L>Monthly Plan (R$)</L><input className="input-field" type="number" value={f.plan} onChange={e => s('plan', e.target.value)} placeholder="3000" /></div>
+                                <div><L>Start Date</L><input className="input-field" type="date" value={f.startDate} onChange={e => s('startDate', e.target.value)} /></div>
+                                <div><L>Service Type</L>
+                                    <select className="input-field" value={f.service} onChange={e => s('service', e.target.value)}>
+                                        {['Traffic', 'Design', 'Both'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Status</L>
+                                    <select className="input-field" value={f.status} onChange={e => s('status', e.target.value)}>
+                                        {['Active', 'Inactive', 'Paused'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: 14 }}><L>Notes</L><textarea className="input-field" rows={3} value={f.notes} onChange={e => s('notes', e.target.value)} style={{ resize: 'vertical' }} /></div>
+                            <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}>
+                                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+                                <button type="submit" className="btn-primary">{client ? 'Save Changes' : '+ Add Client'}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        /* ── TASK MODAL ─────────────────────────────────────── */
+        function TaskModal({ task, onClose }) {
+            const { addTask, editTask, store } = useApp();
+            const [f, setF] = useState(task || { title: '', clientId: '', clientName: '', status: 'To Do', priority: 'Medium', assignee: TEAM[0], dueDate: '', desc: '' });
+            const s = (k, v) => setF(p => ({ ...p, [k]: v }));
+            const sub = e => {
+                e.preventDefault();
+                const cl = store.clients.find(c => c.id === f.clientId);
+                task ? editTask(task.id, { ...f, clientName: cl?.name || f.clientName }) : addTask({ ...f, clientName: cl?.name || f.clientName });
+                onClose();
+            };
+            return (
+                <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+                    <div className="modal-box fade-in">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                            <h2 style={{ fontSize: 18, fontWeight: 700 }}>{task ? 'Edit Task' : '+ New Task'}</h2>
+                            <button className="btn-secondary" onClick={onClose} style={{ padding: '5px 9px' }}><Ic n="x" s={14} /></button>
+                        </div>
+                        <form onSubmit={sub}>
+                            <div style={{ marginBottom: 14 }}><L>Title *</L><input className="input-field" value={f.title} onChange={e => s('title', e.target.value)} required /></div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                                <div><L>Client</L>
+                                    <select className="input-field" value={f.clientId} onChange={e => s('clientId', e.target.value)}>
+                                        <option value="">No client</option>
+                                        {store.clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Status</L>
+                                    <select className="input-field" value={f.status} onChange={e => s('status', e.target.value)}>
+                                        {COLS.map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Priority</L>
+                                    <select className="input-field" value={f.priority} onChange={e => s('priority', e.target.value)}>
+                                        {['Low', 'Medium', 'High', 'Critical'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Assignee</L>
+                                    <select className="input-field" value={f.assignee} onChange={e => s('assignee', e.target.value)}>
+                                        {TEAM.map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Due Date</L><input className="input-field" type="date" value={f.dueDate} onChange={e => s('dueDate', e.target.value)} /></div>
+                            </div>
+                            <div style={{ marginTop: 14 }}><L>Description</L><textarea className="input-field" rows={3} value={f.desc} onChange={e => s('desc', e.target.value)} style={{ resize: 'vertical' }} /></div>
+                            <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}>
+                                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+                                <button type="submit" className="btn-primary">{task ? 'Save Changes' : '+ Add Task'}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        /* ── FINANCIAL MODAL ────────────────────────────────── */
+        function FinModal({ rec, onClose }) {
+            const { addFin, editFin, store } = useApp();
+            const [f, setF] = useState(rec || { clientId: '', clientName: '', amount: '', status: 'Pending', date: new Date().toISOString().split('T')[0], type: 'Monthly', notes: '' });
+            const s = (k, v) => setF(p => ({ ...p, [k]: v }));
+            const sub = e => {
+                e.preventDefault();
+                const cl = store.clients.find(c => c.id === f.clientId);
+                const d = { ...f, clientName: cl?.name || f.clientName, amount: parseFloat(f.amount) || 0 };
+                rec ? editFin(rec.id, d) : addFin(d);
+                onClose();
+            };
+            return (
+                <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+                    <div className="modal-box fade-in">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                            <h2 style={{ fontSize: 18, fontWeight: 700 }}>{rec ? 'Edit Record' : '+ Add Financial Record'}</h2>
+                            <button className="btn-secondary" onClick={onClose} style={{ padding: '5px 9px' }}><Ic n="x" s={14} /></button>
+                        </div>
+                        <form onSubmit={sub}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                                <div><L>Client</L>
+                                    <select className="input-field" value={f.clientId} onChange={e => s('clientId', e.target.value)}>
+                                        <option value="">Select client</option>
+                                        {store.clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Amount (R$)</L><input className="input-field" type="number" value={f.amount} onChange={e => s('amount', e.target.value)} /></div>
+                                <div><L>Status</L>
+                                    <select className="input-field" value={f.status} onChange={e => s('status', e.target.value)}>
+                                        {['Paid', 'Pending', 'Overdue'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Type</L>
+                                    <select className="input-field" value={f.type} onChange={e => s('type', e.target.value)}>
+                                        {['Monthly', 'One-time', 'Setup', 'Extra'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Date</L><input className="input-field" type="date" value={f.date} onChange={e => s('date', e.target.value)} /></div>
+                            </div>
+                            <div style={{ marginTop: 14 }}><L>Notes</L><textarea className="input-field" rows={2} value={f.notes} onChange={e => s('notes', e.target.value)} style={{ resize: 'vertical' }} /></div>
+                            <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}>
+                                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+                                <button type="submit" className="btn-primary">{rec ? 'Save' : '+ Add Record'}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        /* ── DESIGN MODAL ───────────────────────────────────── */
+        function DesignModal({ req, onClose }) {
+            const { addDesign, editDesign, store } = useApp();
+            const [f, setF] = useState(req || { clientId: '', clientName: '', title: '', assignee: TEAM[0], status: 'Open', dueDate: '', desc: '', feedback: '' });
+            const s = (k, v) => setF(p => ({ ...p, [k]: v }));
+            const sub = e => {
+                e.preventDefault();
+                const cl = store.clients.find(c => c.id === f.clientId);
+                req ? editDesign(req.id, { ...f, clientName: cl?.name || f.clientName }) : addDesign({ ...f, clientName: cl?.name || f.clientName });
+                onClose();
+            };
+            return (
+                <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+                    <div className="modal-box fade-in">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                            <h2 style={{ fontSize: 18, fontWeight: 700 }}>{req ? 'Edit Design Request' : '+ New Design Request'}</h2>
+                            <button className="btn-secondary" onClick={onClose} style={{ padding: '5px 9px' }}><Ic n="x" s={14} /></button>
+                        </div>
+                        <form onSubmit={sub}>
+                            <div style={{ marginBottom: 14 }}><L>Title *</L><input className="input-field" value={f.title} onChange={e => s('title', e.target.value)} required /></div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                                <div><L>Client</L>
+                                    <select className="input-field" value={f.clientId} onChange={e => s('clientId', e.target.value)}>
+                                        <option value="">No client</option>
+                                        {store.clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Assignee</L>
+                                    <select className="input-field" value={f.assignee} onChange={e => s('assignee', e.target.value)}>
+                                        {TEAM.map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Status</L>
+                                    <select className="input-field" value={f.status} onChange={e => s('status', e.target.value)}>
+                                        {['Open', 'In Review', 'Completed', 'Closed'].map(v => <option key={v}>{v}</option>)}
+                                    </select>
+                                </div>
+                                <div><L>Due Date</L><input className="input-field" type="date" value={f.dueDate} onChange={e => s('dueDate', e.target.value)} /></div>
+                            </div>
+                            <div style={{ marginTop: 14 }}><L>Description</L><textarea className="input-field" rows={3} value={f.desc} onChange={e => s('desc', e.target.value)} style={{ resize: 'vertical' }} /></div>
+                            {req && <div style={{ marginTop: 14 }}><L>Feedback / Notes</L><textarea className="input-field" rows={2} value={f.feedback} onChange={e => s('feedback', e.target.value)} style={{ resize: 'vertical' }} /></div>}
+                            <div style={{ display: 'flex', gap: 10, marginTop: 22, justifyContent: 'flex-end' }}>
+                                <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+                                <button type="submit" className="btn-primary">{req ? 'Save' : '+ Create Request'}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        /* ── SIDEBAR ────────────────────────────────────────── */
+        function Sidebar() {
+            const { view, setView } = useApp();
+            const items = [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'clients', label: 'Clients', icon: 'clients' }, { id: 'kanban', label: 'Kanban', icon: 'kanban' }, { id: 'financial', label: 'Financial', icon: 'finance' }, { id: 'traffic', label: 'Traffic', icon: 'traffic' }, { id: 'design', label: 'Design', icon: 'design' }];
+            return (
+                <div className="sidebar">
+                    <div style={{ padding: '2px 6px 26px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                            <img src="images/LOGOTIPO 2 copiar 2.png" alt="Logo" style={{ width: 80, height: 80, objectFit: 'contain' }} />
+                            <div style={{ textAlign: 'center' }}>
+                                <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>Neos CEO's</div>
+                                <div style={{ fontSize: 10, color: 'rgba(255,255,255,.3)', marginTop: 1 }}>Dashboard v1 - 30.04.26</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+                        {items.map(it => (
+                            <div key={it.id} className={'nav-item' + (view === it.id ? ' active' : '')} onClick={() => setView(it.id)}>
+                                <Ic n={it.icon} s={16} /><span>{it.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div style={{ padding: '12px 8px 0', borderTop: '1px solid rgba(255,255,255,.04)', fontSize: 10, color: 'rgba(255,255,255,.2)' }}>Developed by · Arthur Lemos · {new Date().getFullYear()}</div>
+                </div>
+            );
+        }
+
+        /* ── DASHBOARD ──────────────────────────────────────── */
+        function Dashboard() {
+            const { store, setView } = useApp();
+            const { clients, tasks, financials, trafficData } = store;
+            const active = clients.filter(c => c.status === 'Active').length;
+            const paid = financials.filter(f => f.status === 'Paid').reduce((s, f) => s + (f.amount || 0), 0);
+            const pending = financials.filter(f => f.status === 'Pending').reduce((s, f) => s + (f.amount || 0), 0);
+            const overdue = financials.filter(f => f.status === 'Overdue').reduce((s, f) => s + (f.amount || 0), 0);
+            const avgTicket = active ? (clients.filter(c => c.status === 'Active').reduce((s, c) => s + (parseFloat(c.plan) || 0), 0) / active) : 0;
+            const avgRoas = trafficData.length ? (trafficData.reduce((s, t) => s + (parseFloat(t.roas) || 0), 0) / trafficData.length) : 0;
+            const overdueTasks = tasks.filter(t => t.dueDate && isOverdue(t.dueDate) && t.status !== 'Completed');
+            const nearDue = tasks.filter(t => { const d = daysLeft(t.dueDate); return d !== null && d >= 0 && d <= 3 && t.status !== 'Completed'; });
+
+            const revRef = useRef(null); const revChart = useRef(null);
+            useEffect(() => {
+                if (!revRef.current) return;
+                if (revChart.current) revChart.current.destroy();
+                const map = {};
+                financials.forEach(f => { if (!map[f.clientName]) map[f.clientName] = { paid: 0, pending: 0, overdue: 0 }; if (f.status === 'Paid') map[f.clientName].paid += f.amount || 0; else if (f.status === 'Pending') map[f.clientName].pending += f.amount || 0; else if (f.status === 'Overdue') map[f.clientName].overdue += f.amount || 0; });
+                const labels = Object.keys(map).slice(0, 10);
+                revChart.current = new Chart(revRef.current, { type: 'bar', data: { labels: labels.length ? labels : ['No data'], datasets: [{ label: 'Paid', data: labels.length ? labels.map(l => map[l].paid) : [0], backgroundColor: 'rgba(0,200,100,.65)', borderRadius: 5 }, { label: 'Pending', data: labels.length ? labels.map(l => map[l].pending) : [0], backgroundColor: 'rgba(255,200,0,.65)', borderRadius: 5 }, { label: 'Overdue', data: labels.length ? labels.map(l => map[l].overdue) : [0], backgroundColor: 'rgba(255,60,60,.65)', borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: 'rgba(255,255,255,.6)', font: { size: 11 } } } }, scales: { x: { ticks: { color: 'rgba(255,255,255,.4)' }, grid: { color: 'rgba(255,255,255,.04)' } }, y: { ticks: { color: 'rgba(255,255,255,.4)', callback: v => 'R$' + v.toLocaleString('pt-BR') }, grid: { color: 'rgba(255,255,255,.04)' } } } } });
+                return () => { if (revChart.current) revChart.current.destroy(); };
+            }, [financials]);
+
+            const doRef = useRef(null); const doChart = useRef(null);
+            useEffect(() => {
+                if (!doRef.current) return;
+                if (doChart.current) doChart.current.destroy();
+                const counts = COLS.map(c => tasks.filter(t => t.status === c).length);
+                doChart.current = new Chart(doRef.current, { type: 'doughnut', data: { labels: COLS, datasets: [{ data: counts, backgroundColor: ['rgba(120,120,200,.75)', 'rgba(100,160,255,.75)', 'rgba(255,200,0,.75)', 'rgba(180,80,255,.75)', 'rgba(0,200,100,.75)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,.5)', font: { size: 11 }, padding: 10 } } } } });
+                return () => { if (doChart.current) doChart.current.destroy(); };
+            }, [tasks]);
+
+            const MC = ({ label, value, sub, color, icon }) => (
+                <div className="glass metric-card glass-hover">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+                        <span style={{ fontSize: 10.5, color: 'rgba(255,255,255,.45)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: .5 }}>{label}</span>
+                        <span style={{ color, opacity: .7 }}><Ic n={icon} s={15} /></span>
+                    </div>
+                    <div style={{ fontSize: 24, fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
+                    {sub && <div style={{ fontSize: 11, color: 'rgba(255,255,255,.35)', marginTop: 5 }}>{sub}</div>}
+                </div>
+            );
+
+            return (
+                <div className="fade-in">
+                    <div style={{ marginBottom: 20 }}>
+                        <h1 style={{ fontSize: 21, fontWeight: 700 }}>Dashboard</h1>
+                        <p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>{new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    </div>
+                    {(overdueTasks.length > 0 || nearDue.length > 0) && (
+                        <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+                            {overdueTasks.length > 0 && <div onClick={() => setView('kanban')} style={{ background: 'rgba(255,0,64,.1)', border: '1px solid rgba(255,0,64,.3)', borderRadius: 8, padding: '8px 14px', fontSize: 12, color: '#ff4060', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}><Ic n="alert" s={13} />{overdueTasks.length} overdue task{overdueTasks.length > 1 ? 's' : ''}</div>}
+                            {nearDue.length > 0 && <div style={{ background: 'rgba(255,200,0,.1)', border: '1px solid rgba(255,200,0,.3)', borderRadius: 8, padding: '8px 14px', fontSize: 12, color: '#ffcc00', display: 'flex', alignItems: 'center', gap: 6 }}><Ic n="clock" s={13} />{nearDue.length} task{nearDue.length > 1 ? 's' : ''} due soon</div>}
+                        </div>
+                    )}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 14, marginBottom: 18 }}>
+                        <MC label="Active Clients" value={active} sub={(clients.length - active) + ' inactive'} color="#00c864" icon="clients" />
+                        <MC label="Revenue Paid" value={fmt(paid)} sub="This period" color="#ff0040" icon="finance" />
+                        <MC label="Pending" value={fmt(pending)} sub={overdue > 0 ? fmt(overdue) + ' overdue' : 'On track'} color="#ffcc00" icon="clock" />
+                        <MC label="Avg Ticket" value={fmt(avgTicket)} sub="Per active client" color="#a060ff" icon="target" />
+                        <MC label="Total Tasks" value={tasks.length} sub={tasks.filter(t => t.status === 'Completed').length + ' completed'} color="#4090ff" icon="kanban" />
+                        <MC label="Avg ROAS" value={(avgRoas || 0).toFixed(2) + 'x'} sub={trafficData.length + ' campaign' + (trafficData.length !== 1 ? 's' : '')} color="#ff8030" icon="trend" />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16, marginBottom: 16 }}>
+                        <div className="glass" style={{ padding: 20 }}>
+                            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 14, color: 'rgba(255,255,255,.7)' }}>Revenue by Client</div>
+                            <div style={{ height: 210 }}><canvas ref={revRef} /></div>
+                        </div>
+                        <div className="glass" style={{ padding: 20 }}>
+                            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 14, color: 'rgba(255,255,255,.7)' }}>Tasks by Status</div>
+                            <div style={{ height: 210 }}><canvas ref={doRef} /></div>
+                        </div>
+                    </div>
+                    {clients.length > 0 && (
+                        <div className="glass" style={{ padding: 20 }}>
+                            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 14, color: 'rgba(255,255,255,.7)' }}>Recent Clients</div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {[...clients].reverse().slice(0, 5).map(c => (
+                                    <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 10px', background: 'rgba(255,255,255,.02)', borderRadius: 8 }}>
+                                        <div style={{ width: 30, height: 30, borderRadius: 7, background: '#ff0040', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{c.name[0]}</div>
+                                        <div style={{ flex: 1 }}><div style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</div><div style={{ fontSize: 11, color: 'rgba(255,255,255,.38)' }}>{c.company || '—'} · {c.service}</div></div>
+                                        <Badge v={c.status} />
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: '#00c864', minWidth: 80, textAlign: 'right' }}>{fmt(c.plan)}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        /* ── CLIENTS VIEW ───────────────────────────────────── */
+        function Clients() {
+            const { store, deleteClient } = useApp();
+            const [showAdd, setShowAdd] = useState(false);
+            const [editing, setEditing] = useState(null);
+            const [del, setDel] = useState(null);
+            const [search, setSearch] = useState('');
+            const [filt, setFilt] = useState('All');
+            const rows = store.clients.filter(c => { const q = search.toLowerCase(); return ((c.name || '').toLowerCase().includes(q) || (c.company || '').toLowerCase().includes(q)) && (filt === 'All' || c.status === filt || c.service === filt); });
+            return (
+                <div className="fade-in">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22, flexWrap: 'wrap', gap: 10 }}>
+                        <div><h1 style={{ fontSize: 21, fontWeight: 700 }}>Clients</h1><p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>{store.clients.length} total</p></div>
+                        <button className="btn-primary pulse" onClick={() => setShowAdd(true)}><Ic n="plus" s={15} />Add Client</button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <input className="input-field" placeholder="Search clients…" value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 260 }} />
+                        {['All', 'Active', 'Inactive', 'Paused', 'Traffic', 'Design', 'Both'].map(f => (
+                            <button key={f} onClick={() => setFilt(f)} style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid', fontSize: 12, cursor: 'pointer', fontWeight: 600, transition: 'all .2s', background: filt === f ? 'rgba(255,0,64,.18)' : 'rgba(255,255,255,.03)', borderColor: filt === f ? 'rgba(255,0,64,.5)' : 'rgba(255,255,255,.08)', color: filt === f ? '#ff4060' : 'rgba(255,255,255,.55)' }}>{f}</button>
+                        ))}
+                    </div>
+                    {rows.length === 0 ? (
+                        <div className="glass" style={{ padding: 60, textAlign: 'center', color: 'rgba(255,255,255,.3)' }}>
+                            <div style={{ fontSize: 44, marginBottom: 14 }}>👥</div>
+                            <div style={{ fontSize: 15 }}>{store.clients.length === 0 ? 'No clients yet. Click "+ Add Client" to get started!' : 'No clients match your filters.'}</div>
+                        </div>
+                    ) : (
+                        <div className="glass" style={{ overflow: 'hidden' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }} className="tbl">
+                                <thead><tr>{['Client', 'Company', 'Service', 'Monthly Plan', 'Start Date', 'Status', 'Actions'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                                <tbody>
+                                    {rows.map(c => (
+                                        <tr key={c.id}>
+                                            <td>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                                    <div style={{ width: 30, height: 30, borderRadius: 7, background: '#ff0040', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{c.name[0]}</div>
+                                                    <div><div style={{ fontWeight: 600 }}>{c.name}</div><div style={{ fontSize: 11, color: 'rgba(255,255,255,.38)' }}>{c.email || '—'}</div></div>
+                                                </div>
+                                            </td>
+                                            <td style={{ color: 'rgba(255,255,255,.65)' }}>{c.company || '—'}</td>
+                                            <td><span style={{ fontSize: 11, padding: '3px 9px', borderRadius: 20, background: 'rgba(100,100,255,.13)', color: '#7090ff', fontWeight: 700 }}>{c.service}</span></td>
+                                            <td style={{ fontWeight: 700, color: '#00c864' }}>{fmt(c.plan)}</td>
+                                            <td style={{ color: 'rgba(255,255,255,.55)' }}>{fmtD(c.startDate)}</td>
+                                            <td><Badge v={c.status} /></td>
+                                            <td><div style={{ display: 'flex', gap: 7 }}><button className="btn-secondary" style={{ padding: '5px 9px' }} onClick={() => setEditing(c)}><Ic n="edit" s={12} /></button><button className="btn-danger" style={{ padding: '5px 9px' }} onClick={() => setDel(c)}><Ic n="trash" s={12} /></button></div></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                    {showAdd && <ClientModal onClose={() => setShowAdd(false)} />}
+                    {editing && <ClientModal client={editing} onClose={() => setEditing(null)} />}
+                    {del && <Confirm msg={'Delete "' + del.name + '" and all related data (tasks, invoices, traffic)?'} onOk={() => deleteClient(del.id)} onClose={() => setDel(null)} />}
+                </div>
+            );
+        }
+
+        /* ── KANBAN ─────────────────────────────────────────── */
+        const PCOL = { Low: '#4090ff', Medium: '#ffcc00', High: '#ff8020', Critical: '#ff0040' };
+        function Kanban() {
+            const { store, moveTask, deleteTask } = useApp();
+            const [showAdd, setShowAdd] = useState(false);
+            const [editing, setEditing] = useState(null);
+            const [del, setDel] = useState(null);
+            const [dragging, setDragging] = useState(null);
+            const [dragOver, setDragOver] = useState(null);
+            const onDS = (e, t) => { setDragging(t); e.dataTransfer.effectAllowed = 'move'; };
+            const onDO = (e, col) => { e.preventDefault(); setDragOver(col); };
+            const onDrop = (e, col) => { e.preventDefault(); if (dragging && dragging.status !== col) moveTask(dragging.id, col); setDragging(null); setDragOver(null); };
+            const colColor = { 'Backlog': 'rgba(140,140,210,.7)', 'To Do': 'rgba(100,160,255,.7)', 'In Progress': 'rgba(255,200,0,.7)', 'In Review': 'rgba(180,80,255,.7)', 'Completed': 'rgba(0,200,100,.7)' };
+            return (
+                <div className="fade-in">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                        <div><h1 style={{ fontSize: 21, fontWeight: 700 }}>Kanban Board</h1><p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>{store.tasks.length} tasks · drag to move</p></div>
+                        <button className="btn-primary" onClick={() => setShowAdd(true)}><Ic n="plus" s={15} />Add Task</button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 16 }}>
+                        {COLS.map(col => {
+                            const ct = store.tasks.filter(t => t.status === col);
+                            return (
+                                <div key={col} className={'kanban-col' + (dragOver === col ? ' drag-over' : '')} style={{ flex: '0 0 232px' }} onDragOver={e => onDO(e, col)} onDrop={e => onDrop(e, col)} onDragLeave={() => setDragOver(null)}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                                        <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: .5, color: colColor[col] || '#aaa' }}>{col}</div>
+                                        <div style={{ background: 'rgba(255,255,255,.08)', borderRadius: 10, padding: '2px 8px', fontSize: 11, fontWeight: 700 }}>{ct.length}</div>
+                                    </div>
+                                    {ct.map(t => {
+                                        const dl = daysLeft(t.dueDate);
+                                        const over = t.dueDate && isOverdue(t.dueDate) && t.status !== 'Completed';
+                                        return (
+                                            <div key={t.id} className={'task-card' + (dragging?.id === t.id ? ' dragging' : '')} draggable onDragStart={e => onDS(e, t)} onDragEnd={() => { setDragging(null); setDragOver(null); }}
+                                                style={{ borderLeft: '3px solid ' + (PCOL[t.priority] || '#666'), ...(over ? { borderColor: '#ff0040', boxShadow: '0 0 10px rgba(255,0,64,.22)' } : {}) }}>
+                                                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 7, lineHeight: 1.35 }}>{t.title}</div>
+                                                {t.clientName && <div style={{ fontSize: 11, color: 'rgba(255,255,255,.4)', marginBottom: 5 }}>👤 {t.clientName}</div>}
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
+                                                    <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 10, background: (PCOL[t.priority] || '#666') + '22', color: PCOL[t.priority] || '#aaa', fontWeight: 700 }}>{t.priority}</span>
+                                                    {t.dueDate && <span style={{ fontSize: 10, color: over ? '#ff4060' : dl <= 3 ? '#ffcc00' : 'rgba(255,255,255,.38)', display: 'flex', alignItems: 'center', gap: 3 }}><Ic n="clock" s={10} />{over ? 'Overdue' : dl === 0 ? 'Today' : dl + 'd'}</span>}
+                                                </div>
+                                                {t.assignee && <div style={{ fontSize: 10, color: 'rgba(255,255,255,.3)', marginTop: 6 }}>→ {t.assignee.split(' ')[0]}</div>}
+                                                <div style={{ display: 'flex', gap: 5, marginTop: 9, justifyContent: 'flex-end' }}>
+                                                    <button className="btn-secondary" style={{ padding: '3px 7px' }} onClick={() => setEditing(t)}><Ic n="edit" s={11} /></button>
+                                                    <button className="btn-danger" style={{ padding: '3px 7px' }} onClick={() => setDel(t)}><Ic n="trash" s={11} /></button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })}
+                    </div>
+                    {showAdd && <TaskModal onClose={() => setShowAdd(false)} />}
+                    {editing && <TaskModal task={editing} onClose={() => setEditing(null)} />}
+                    {del && <Confirm msg={'Delete task "' + del.title + '"?'} onOk={() => deleteTask(del.id)} onClose={() => setDel(null)} />}
+                </div>
+            );
+        }
+
+        /* ── FINANCIAL ──────────────────────────────────────── */
+        function Financial() {
+            const { store, deleteFin, editFin } = useApp();
+            const [showAdd, setShowAdd] = useState(false);
+            const [editing, setEditing] = useState(null);
+            const [del, setDel] = useState(null);
+            const [filt, setFilt] = useState('All');
+            const { financials } = store;
+            const rows = filt === 'All' ? financials : financials.filter(f => f.status === filt);
+            const paid = financials.filter(f => f.status === 'Paid').reduce((s, f) => s + (f.amount || 0), 0);
+            const pending = financials.filter(f => f.status === 'Pending').reduce((s, f) => s + (f.amount || 0), 0);
+            const overdue = financials.filter(f => f.status === 'Overdue').reduce((s, f) => s + (f.amount || 0), 0);
+            return (
+                <div className="fade-in">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                        <div><h1 style={{ fontSize: 21, fontWeight: 700 }}>Financial</h1><p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>{financials.length} records</p></div>
+                        <button className="btn-primary" onClick={() => setShowAdd(true)}><Ic n="plus" s={15} />Add Record</button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 14, marginBottom: 20 }}>
+                        {[{ l: 'Total Paid', v: fmt(paid), c: '#00c864', bg: 'rgba(0,200,100,.07)' }, { l: 'Pending', v: fmt(pending), c: '#ffcc00', bg: 'rgba(255,200,0,.07)' }, { l: 'Overdue', v: fmt(overdue), c: '#ff4060', bg: 'rgba(255,0,64,.07)' }].map(({ l, v, c, bg }) => (
+                            <div key={l} className="glass" style={{ padding: 16, background: bg }}><div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', marginBottom: 6, fontWeight: 700, textTransform: 'uppercase', letterSpacing: .4 }}>{l}</div><div style={{ fontSize: 22, fontWeight: 700, color: c }}>{v}</div></div>
+                        ))}
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                        {['All', 'Paid', 'Pending', 'Overdue'].map(f => (
+                            <button key={f} onClick={() => setFilt(f)} style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid', fontSize: 12, cursor: 'pointer', fontWeight: 600, transition: 'all .2s', background: filt === f ? 'rgba(255,0,64,.18)' : 'rgba(255,255,255,.03)', borderColor: filt === f ? 'rgba(255,0,64,.5)' : 'rgba(255,255,255,.08)', color: filt === f ? '#ff4060' : 'rgba(255,255,255,.55)' }}>{f}</button>
+                        ))}
+                    </div>
+                    <div className="glass" style={{ overflow: 'hidden' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse' }} className="tbl">
+                            <thead><tr>{['Client', 'Amount', 'Type', 'Date', 'Status', 'Actions'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                            <tbody>
+                                {rows.length === 0 && <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'rgba(255,255,255,.3)' }}>No records found</td></tr>}
+                                {rows.map(r => (
+                                    <tr key={r.id}>
+                                        <td style={{ fontWeight: 600 }}>{r.clientName || '—'}</td>
+                                        <td style={{ fontWeight: 700, color: '#00c864', fontSize: 14 }}>{fmt(r.amount)}</td>
+                                        <td style={{ color: 'rgba(255,255,255,.5)' }}>{r.type}</td>
+                                        <td style={{ color: 'rgba(255,255,255,.55)' }}>{fmtD(r.date)}</td>
+                                        <td>
+                                            <select className="input-field" value={r.status} onChange={e => editFin(r.id, { status: e.target.value })} style={{ padding: '4px 8px', width: 'auto', fontSize: 12 }}>
+                                                {['Paid', 'Pending', 'Overdue'].map(s => <option key={s}>{s}</option>)}
+                                            </select>
+                                        </td>
+                                        <td><div style={{ display: 'flex', gap: 7 }}><button className="btn-secondary" style={{ padding: '5px 9px' }} onClick={() => setEditing(r)}><Ic n="edit" s={12} /></button><button className="btn-danger" style={{ padding: '5px 9px' }} onClick={() => setDel(r)}><Ic n="trash" s={12} /></button></div></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {showAdd && <FinModal onClose={() => setShowAdd(false)} />}
+                    {editing && <FinModal rec={editing} onClose={() => setEditing(null)} />}
+                    {del && <Confirm msg="Delete this financial record?" onOk={() => deleteFin(del.id)} onClose={() => setDel(null)} />}
+                </div>
+            );
+        }
+
+        /* ── TRAFFIC ────────────────────────────────────────── */
+        function Traffic() {
+            const { store, saveTraffic } = useApp();
+            const [sel, setSel] = useState('');
+            const [f, setF] = useState({ budget: '', cpl: '', cpa: '', roas: '', leads: '', sales: '' });
+            const [saved, setSaved] = useState(false);
+            useEffect(() => {
+                if (!sel) { setF({ budget: '', cpl: '', cpa: '', roas: '', leads: '', sales: '' }); return; }
+                const ex = store.trafficData.find(t => t.clientId === sel);
+                setF(ex ? { budget: ex.budget || '', cpl: ex.cpl || '', cpa: ex.cpa || '', roas: ex.roas || '', leads: ex.leads || '', sales: ex.sales || '' } : { budget: '', cpl: '', cpa: '', roas: '', leads: '', sales: '' });
+            }, [sel, store.trafficData]);
+            const s = (k, v) => setF(p => ({ ...p, [k]: v }));
+            const budget = parseFloat(f.budget) || 0; const leads = parseInt(f.leads) || 0; const sales = parseInt(f.sales) || 0; const cpa = parseFloat(f.cpa) || 0;
+            const calcCPL = leads > 0 && budget > 0 ? (budget / leads).toFixed(2) : f.cpl || '0';
+            const convRate = leads > 0 ? ((sales / leads) * 100).toFixed(1) : '0';
+            const revenue = sales * cpa;
+            const calcRoas = budget > 0 && revenue > 0 ? (revenue / budget).toFixed(2) : (parseFloat(f.roas) || 0).toFixed(2);
+            const totalBudget = store.trafficData.reduce((s, t) => s + (parseFloat(t.budget) || 0), 0);
+            const totalLeads = store.trafficData.reduce((s, t) => s + (parseInt(t.leads) || 0), 0);
+            return (
+                <div className="fade-in">
+                    <div style={{ marginBottom: 20 }}><h1 style={{ fontSize: 21, fontWeight: 700 }}>Traffic Management</h1><p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>Track paid traffic KPIs per client</p></div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            {[{ l: 'Total Budget Managed', v: fmt(totalBudget), c: '#4090ff' }, { l: 'Total Leads Generated', v: totalLeads.toLocaleString(), c: '#a060ff' }, { l: 'Active Campaigns', v: store.trafficData.length.toString(), c: '#ff8030' }].map(({ l, v, c }) => (
+                                <div key={l} className="glass" style={{ padding: '14px 18px' }}><div style={{ fontSize: 10.5, color: 'rgba(255,255,255,.4)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: .4, marginBottom: 5 }}>{l}</div><div style={{ fontSize: 22, fontWeight: 700, color: c }}>{v}</div></div>
+                            ))}
+                        </div>
+                        <div className="glass" style={{ padding: 22 }}>
+                            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 16, color: 'rgba(255,255,255,.8)' }}>Campaign Data Input</div>
+                            <div style={{ marginBottom: 14 }}><L>Client</L>
+                                <select className="input-field" value={sel} onChange={e => setSel(e.target.value)}>
+                                    <option value="">Select a client…</option>
+                                    {store.clients.filter(c => c.service === 'Traffic' || c.service === 'Both').map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                </select>
+                            </div>
+                            {sel && <>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                                    {[{ l: 'Budget (R$)', k: 'budget' }, { l: 'CPL (R$)', k: 'cpl' }, { l: 'CPA (R$)', k: 'cpa' }, { l: 'ROAS', k: 'roas' }, { l: 'Leads', k: 'leads' }, { l: 'Sales', k: 'sales' }].map(({ l, k }) => (
+                                        <div key={k}><L>{l}</L><input className="input-field" type="number" value={f[k]} onChange={e => s(k, e.target.value)} placeholder="0" /></div>
+                                    ))}
+                                </div>
+                                <button className="btn-primary" style={{ marginTop: 16, width: '100%', justifyContent: 'center' }} onClick={() => { saveTraffic({ clientId: sel, ...f }); setSaved(true); setTimeout(() => setSaved(false), 2000); }}>
+                                    {saved ? '✓ Saved!' : 'Save Campaign Data'}
+                                </button>
+                            </>}
+                        </div>
+                    </div>
+                    {sel && (
+                        <div className="glass" style={{ padding: 22, marginBottom: 18 }}>
+                            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 16, color: 'rgba(255,255,255,.8)' }}>Calculated Performance</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 12 }}>
+                                {[
+                                    { l: 'CPL', v: 'R$' + parseFloat(calcCPL).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), c: parseFloat(calcCPL) < 50 ? '#00c864' : '#ffcc00' },
+                                    { l: 'ROAS', v: calcRoas + 'x', c: parseFloat(calcRoas) >= 3 ? '#00c864' : parseFloat(calcRoas) >= 1 ? '#ffcc00' : '#ff4060' },
+                                    { l: 'Conv. Rate', v: convRate + '%', c: parseFloat(convRate) >= 10 ? '#00c864' : '#ffcc00' },
+                                    { l: 'Revenue Est.', v: fmt(revenue), c: '#4090ff' },
+                                    { l: 'Leads', v: leads || '—', c: '#a060ff' },
+                                    { l: 'Sales', v: sales || '—', c: '#00c864' },
+                                ].map(({ l, v, c }) => (
+                                    <div key={l} style={{ background: 'rgba(255,255,255,.03)', borderRadius: 9, padding: '12px 14px', border: '1px solid rgba(255,255,255,.06)' }}>
+                                        <div style={{ fontSize: 10, color: 'rgba(255,255,255,.4)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: .4, fontWeight: 700 }}>{l}</div>
+                                        <div style={{ fontSize: 20, fontWeight: 700, color: c }}>{v}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    {store.trafficData.length > 0 && (
+                        <div className="glass" style={{ overflow: 'hidden' }}>
+                            <div style={{ padding: '14px 18px', fontWeight: 600, fontSize: 13, color: 'rgba(255,255,255,.7)', borderBottom: '1px solid rgba(255,255,255,.05)' }}>All Campaigns</div>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }} className="tbl">
+                                <thead><tr>{['Client', 'Budget', 'CPL', 'ROAS', 'Leads', 'Sales', 'Conv %'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                                <tbody>
+                                    {store.trafficData.map(t => {
+                                        const cl = store.clients.find(c => c.id === t.clientId);
+                                        const ls = parseInt(t.leads) || 0; const sl = parseInt(t.sales) || 0;
+                                        return (
+                                            <tr key={t.id} style={{ cursor: 'pointer' }} onClick={() => setSel(t.clientId)}>
+                                                <td style={{ fontWeight: 600 }}>{cl?.name || '—'}</td>
+                                                <td style={{ color: '#4090ff' }}>{fmt(t.budget)}</td>
+                                                <td>{fmt(t.cpl)}</td>
+                                                <td style={{ color: parseFloat(t.roas) >= 3 ? '#00c864' : parseFloat(t.roas) >= 1 ? '#ffcc00' : '#ff4060', fontWeight: 700 }}>{t.roas || '—'}x</td>
+                                                <td style={{ color: '#a060ff' }}>{ls || '—'}</td>
+                                                <td style={{ color: '#00c864' }}>{sl || '—'}</td>
+                                                <td style={{ color: 'rgba(255,255,255,.55)' }}>{ls > 0 ? ((sl / ls) * 100).toFixed(1) + '%' : '—'}</td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        /* ── DESIGN ─────────────────────────────────────────── */
+        function Design() {
+            const { store, deleteDesign, editDesign } = useApp();
+            const [showAdd, setShowAdd] = useState(false);
+            const [editing, setEditing] = useState(null);
+            const [del, setDel] = useState(null);
+            const [filt, setFilt] = useState('All');
+            const rows = filt === 'All' ? store.designReqs : store.designReqs.filter(r => r.status === filt);
+            return (
+                <div className="fade-in">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                        <div><h1 style={{ fontSize: 21, fontWeight: 700 }}>Design Requests</h1><p style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginTop: 3 }}>{store.designReqs.length} requests</p></div>
+                        <button className="btn-primary" onClick={() => setShowAdd(true)}><Ic n="plus" s={15} />New Request</button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
+                        {['All', 'Open', 'In Review', 'Completed', 'Closed'].map(f => (
+                            <button key={f} onClick={() => setFilt(f)} style={{ padding: '7px 13px', borderRadius: 8, border: '1px solid', fontSize: 12, cursor: 'pointer', fontWeight: 600, transition: 'all .2s', background: filt === f ? 'rgba(255,0,64,.18)' : 'rgba(255,255,255,.03)', borderColor: filt === f ? 'rgba(255,0,64,.5)' : 'rgba(255,255,255,.08)', color: filt === f ? '#ff4060' : 'rgba(255,255,255,.55)' }}>{f}</button>
+                        ))}
+                    </div>
+                    {rows.length === 0 ? (
+                        <div className="glass" style={{ padding: 60, textAlign: 'center', color: 'rgba(255,255,255,.3)' }}><div style={{ fontSize: 44, marginBottom: 14 }}>🎨</div><div style={{ fontSize: 15 }}>No design requests. Click "+ New Request" to create one.</div></div>
+                    ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(290px,1fr))', gap: 14 }}>
+                            {rows.map(r => {
+                                const dl = daysLeft(r.dueDate); const over = r.dueDate && isOverdue(r.dueDate) && r.status !== 'Completed' && r.status !== 'Closed';
+                                return (
+                                    <div key={r.id} className="glass glass-hover fade-in" style={{ padding: 18, transition: 'all .2s', ...(over ? { borderColor: 'rgba(255,0,64,.4)' } : {}) }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+                                            <div style={{ fontSize: 14, fontWeight: 700, flex: 1, lineHeight: 1.3, paddingRight: 8 }}>{r.title}</div>
+                                            <Badge v={r.status} />
+                                        </div>
+                                        <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,.4)', marginBottom: 8 }}>
+                                            {r.clientName && <span>👤 {r.clientName} · </span>}
+                                            <span>→ {(r.assignee || '').split(' ')[0]}</span>
+                                        </div>
+                                        {r.desc && <div style={{ fontSize: 12, color: 'rgba(255,255,255,.5)', lineHeight: 1.5, marginBottom: 10 }}>{r.desc}</div>}
+                                        {r.feedback && <div style={{ fontSize: 11.5, color: 'rgba(255,200,0,.8)', background: 'rgba(255,200,0,.06)', border: '1px solid rgba(255,200,0,.15)', borderRadius: 6, padding: '7px 10px', marginBottom: 10, lineHeight: 1.5 }}>💬 {r.feedback}</div>}
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid rgba(255,255,255,.05)' }}>
+                                            <div style={{ display: 'flex', gap: 12, fontSize: 11, color: 'rgba(255,255,255,.4)' }}>
+                                                <span>Rev: <strong style={{ color: (r.revisions || 0) > 3 ? '#ff4060' : '#ffcc00' }}>{r.revisions || 0}</strong></span>
+                                                {r.dueDate && <span style={{ color: over ? '#ff4060' : dl <= 3 ? '#ffcc00' : 'inherit' }}>{over ? '⚠ Overdue' : dl + 'd left'}</span>}
+                                            </div>
+                                            <div style={{ display: 'flex', gap: 5 }}>
+                                                <button className="btn-secondary" style={{ padding: '4px 9px', fontSize: 11 }} title="Add revision" onClick={() => editDesign(r.id, { revisions: (r.revisions || 0) + 1 })}>+Rev</button>
+                                                <button className="btn-secondary" style={{ padding: '4px 8px' }} onClick={() => setEditing(r)}><Ic n="edit" s={11} /></button>
+                                                <button className="btn-danger" style={{ padding: '4px 8px' }} onClick={() => setDel(r)}><Ic n="trash" s={11} /></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                    {showAdd && <DesignModal onClose={() => setShowAdd(false)} />}
+                    {editing && <DesignModal req={editing} onClose={() => setEditing(null)} />}
+                    {del && <Confirm msg={'Delete design request "' + del.title + '"?'} onOk={() => deleteDesign(del.id)} onClose={() => setDel(null)} />}
+                </div>
+            );
+        }
+
+        /* ── APP ────────────────────────────────────────────── */
+        function App() {
+            const { view } = useApp();
+            const [quickAdd, setQuickAdd] = useState(false);
+            const V = { dashboard: Dashboard, clients: Clients, kanban: Kanban, financial: Financial, traffic: Traffic, design: Design }[view] || Dashboard;
+            return (
+                <div style={{ display: 'flex', minHeight: '100vh' }}>
+                    <Sidebar />
+                    <main style={{ marginLeft: 210, flex: 1, padding: '26px 30px', minHeight: '100vh' }}>
+                        <V />
+                    </main>
+                    <button className="btn-primary pulse" title="Add Client" onClick={() => setQuickAdd(true)}
+                        style={{ position: 'fixed', bottom: 22, right: 22, zIndex: 200, borderRadius: 50, width: 50, height: 50, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 30px rgba(255,0,64,.45)' }}>
+                        <Ic n="plus" s={20} />
+                    </button>
+                    {quickAdd && <ClientModal onClose={() => setQuickAdd(false)} />}
+                    <Toast />
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<AppProvider><App /></AppProvider>);
+    </script>
+</body>
+
+</html>
